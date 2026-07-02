@@ -1,0 +1,709 @@
+{
+  "library": "VOKK local background music starter pack",
+  "generated_at": "2026-04-16T06:57:43.060Z",
+  "source": {
+    "name": "Incompetech Royalty-Free Music by Kevin MacLeod",
+    "catalog_url": "https://incompetech.com/music/royalty-free/pieces.json",
+    "mp3_base_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/",
+    "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit_template": "TITLE Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+    "note": "Keep credits visible in video descriptions or a credits section when publishing."
+  },
+  "categories": [
+    {
+      "id": "calm-focus",
+      "label": "Calm Focus",
+      "description": "Low-distraction beds for technical explainers, tutorials, and voice-heavy clips.",
+      "tracks": [
+        {
+          "title": "Deliberate Thought",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "calm-focus",
+          "mood": [
+            "Calming",
+            "Relaxed"
+          ],
+          "length": "00:02:57",
+          "bpm": "69",
+          "genre_id": "7",
+          "isrc": "USUAN1100261",
+          "original_filename": "Deliberate Thought.mp3",
+          "local_path": "data/music/calm-focus/01-deliberate-thought.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deliberate%20Thought.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Deliberate Thought Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 7224606
+        },
+        {
+          "title": "Clean Soul",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "calm-focus",
+          "mood": [
+            "Calming",
+            "Mysterious",
+            "Relaxed"
+          ],
+          "length": "00:05:07",
+          "bpm": "0",
+          "genre_id": "5",
+          "isrc": "USUAN1300033",
+          "original_filename": "Clean Soul.mp3",
+          "local_path": "data/music/calm-focus/02-clean-soul.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clean%20Soul.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Clean Soul Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 12271405
+        },
+        {
+          "title": "Dream Culture",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "calm-focus",
+          "mood": [
+            "Calming",
+            "Relaxed",
+            "Uplifting"
+          ],
+          "length": "00:03:34",
+          "bpm": "70",
+          "genre_id": "5",
+          "isrc": "USUAN1300046",
+          "original_filename": "Dream Culture.mp3",
+          "local_path": "data/music/calm-focus/03-dream-culture.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dream%20Culture.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Dream Culture Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 8576659
+        },
+        {
+          "title": "Clear Air",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "calm-focus",
+          "mood": [
+            "Bright",
+            "Calming",
+            "Relaxed"
+          ],
+          "length": "00:03:03",
+          "bpm": "68",
+          "genre_id": "16",
+          "isrc": "USUAN1100626",
+          "original_filename": "Clear Air.mp3",
+          "local_path": "data/music/calm-focus/04-clear-air.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clear%20Air.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Clear Air Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 7355998
+        },
+        {
+          "title": "Almost Bliss",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "calm-focus",
+          "mood": [
+            "Bright",
+            "Calm",
+            "Relaxed"
+          ],
+          "length": "00:05:17",
+          "bpm": "90",
+          "genre_id": "5",
+          "isrc": "USUAN1900015",
+          "original_filename": "Almost Bliss.mp3",
+          "local_path": "data/music/calm-focus/05-almost-bliss.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Almost%20Bliss.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Almost Bliss Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 12667215
+        },
+        {
+          "title": "Late Night Radio",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "calm-focus",
+          "mood": [
+            "Calm",
+            "Calming",
+            "Relaxed"
+          ],
+          "length": "00:04:24",
+          "bpm": "72",
+          "genre_id": "5",
+          "isrc": "USUAN2100003",
+          "original_filename": "Late Night Radio.mp3",
+          "local_path": "data/music/calm-focus/06-late-night-radio.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Late%20Night%20Radio.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Late Night Radio Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 5274288
+        }
+      ]
+    },
+    {
+      "id": "upbeat-explainer",
+      "label": "Upbeat Explainer",
+      "description": "Bright, friendly tracks for approachable educational Shorts/Reels.",
+      "tracks": [
+        {
+          "title": "Inspired",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "upbeat-explainer",
+          "mood": [
+            "Bright",
+            "Relaxed",
+            "Calming",
+            "Uplifting"
+          ],
+          "length": "00:04:46",
+          "bpm": "120",
+          "genre_id": "7",
+          "isrc": "USUAN1600022",
+          "original_filename": "Inspired.mp3",
+          "local_path": "data/music/upbeat-explainer/01-inspired.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Inspired.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Inspired Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 9156393
+        },
+        {
+          "title": "Carefree",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "upbeat-explainer",
+          "mood": [
+            "Bouncy",
+            "Bright",
+            "Calming",
+            "Uplifting"
+          ],
+          "length": "00:03:25",
+          "bpm": "96",
+          "genre_id": "5",
+          "isrc": "USUAN1400037",
+          "original_filename": "Carefree.mp3",
+          "local_path": "data/music/upbeat-explainer/02-carefree.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Carefree Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 6566713
+        },
+        {
+          "title": "Easy Lemon",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "upbeat-explainer",
+          "mood": [
+            "Bright",
+            "Calming",
+            "Relaxed"
+          ],
+          "length": "00:02:06",
+          "bpm": "82",
+          "genre_id": "5",
+          "isrc": "USUAN1200076",
+          "original_filename": "Easy Lemon.mp3",
+          "local_path": "data/music/upbeat-explainer/03-easy-lemon.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Easy%20Lemon.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Easy Lemon Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 5057420
+        },
+        {
+          "title": "Life of Riley",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "upbeat-explainer",
+          "mood": [
+            "Bright",
+            "Relaxed",
+            "Uplifting"
+          ],
+          "length": "00:03:55",
+          "bpm": "102",
+          "genre_id": "16",
+          "isrc": "USUAN1400054",
+          "original_filename": "Life of Riley.mp3",
+          "local_path": "data/music/upbeat-explainer/04-life-of-riley.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Life%20of%20Riley.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Life of Riley Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 7533831
+        },
+        {
+          "title": "Sunshine (version 2)",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "upbeat-explainer",
+          "mood": [
+            "Bright",
+            "Calming",
+            "Relaxed"
+          ],
+          "length": "00:03:45",
+          "bpm": "79",
+          "genre_id": "16",
+          "isrc": "USUAN1100628",
+          "original_filename": "Sunshine ver 2.mp3",
+          "local_path": "data/music/upbeat-explainer/05-sunshine-ver-2.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sunshine%20ver%202.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Sunshine (version 2) Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 8999623
+        },
+        {
+          "title": "On My Way",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "upbeat-explainer",
+          "mood": [
+            "Bright",
+            "Calming",
+            "Grooving"
+          ],
+          "length": "00:04:13",
+          "bpm": "126",
+          "genre_id": "22",
+          "isrc": "USUAN1600062",
+          "original_filename": "On My Way.mp3",
+          "local_path": "data/music/upbeat-explainer/06-on-my-way.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/On%20My%20Way.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "On My Way Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 8110637
+        }
+      ]
+    },
+    {
+      "id": "tech-groove",
+      "label": "Tech Groove",
+      "description": "Groovy but not too aggressive, useful under coding/product/AI concepts.",
+      "tracks": [
+        {
+          "title": "Cipher",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "tech-groove",
+          "mood": [
+            "Bright",
+            "Grooving",
+            "Uplifting"
+          ],
+          "length": "00:03:51",
+          "bpm": "150",
+          "genre_id": "7",
+          "isrc": "USUAN1100844",
+          "original_filename": "Cipher2.mp3",
+          "local_path": "data/music/tech-groove/01-cipher2.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cipher2.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Cipher Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 9252699
+        },
+        {
+          "title": "Pamgaea",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "tech-groove",
+          "mood": [
+            "Bouncy",
+            "Grooving",
+            "Relaxed"
+          ],
+          "length": "00:02:49",
+          "bpm": "94",
+          "genre_id": "7",
+          "isrc": "USUAN1300036",
+          "original_filename": "Pamgaea.mp3",
+          "local_path": "data/music/tech-groove/02-pamgaea.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Pamgaea.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Pamgaea Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 6744939
+        },
+        {
+          "title": "Funkorama",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "tech-groove",
+          "mood": [
+            "Grooving",
+            "Uplifting"
+          ],
+          "length": "00:03:21",
+          "bpm": "101",
+          "genre_id": "8",
+          "isrc": "USUAN1100474",
+          "original_filename": "Funkorama.mp3",
+          "local_path": "data/music/tech-groove/03-funkorama.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Funkorama Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 8199078
+        },
+        {
+          "title": "Groove Grove",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "tech-groove",
+          "mood": [
+            "Calming",
+            "Grooving",
+            "Mysterious",
+            "Relaxed"
+          ],
+          "length": "00:03:26",
+          "bpm": "70",
+          "genre_id": "11",
+          "isrc": "USUAN1200054",
+          "original_filename": "Groove Grove.mp3",
+          "local_path": "data/music/tech-groove/04-groove-grove.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Groove%20Grove.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Groove Grove Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 8232879
+        },
+        {
+          "title": "Local Forecast",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "tech-groove",
+          "mood": [
+            "Bouncy",
+            "Bright",
+            "Grooving"
+          ],
+          "length": "00:02:45",
+          "bpm": "93",
+          "genre_id": "11",
+          "isrc": "USUAN1300010",
+          "original_filename": "Local Forecast.mp3",
+          "local_path": "data/music/tech-groove/05-local-forecast.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Local%20Forecast.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Local Forecast Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 6611177
+        },
+        {
+          "title": "Backed Vibes (clean)",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "tech-groove",
+          "mood": [
+            "Grooving",
+            "Relaxed"
+          ],
+          "length": "00:03:48",
+          "bpm": "103",
+          "genre_id": "11",
+          "isrc": "USUAN1100479",
+          "original_filename": "Backed Vibes Clean.mp3",
+          "local_path": "data/music/tech-groove/06-backed-vibes-clean.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Backed%20Vibes%20Clean.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Backed Vibes (clean) Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 9277779
+        }
+      ]
+    },
+    {
+      "id": "ambient-tech",
+      "label": "Ambient Tech",
+      "description": "Synth-forward options for modern, futuristic, and software-related topics.",
+      "tracks": [
+        {
+          "title": "Mesmerizing Galaxy",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "ambient-tech",
+          "mood": [
+            "Grooving",
+            "Mysterious"
+          ],
+          "length": "00:01:32",
+          "bpm": "124",
+          "genre_id": "7",
+          "isrc": "USUAN2300011",
+          "original_filename": "Mesmerizing Galaxy Loop.mp3",
+          "local_path": "data/music/ambient-tech/01-mesmerizing-galaxy-loop.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mesmerizing%20Galaxy%20Loop.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Mesmerizing Galaxy Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 2979130
+        },
+        {
+          "title": "Equatorial Complex",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "ambient-tech",
+          "mood": [
+            "Bright",
+            "Mystical",
+            "Relaxed"
+          ],
+          "length": "00:03:00",
+          "bpm": "0",
+          "genre_id": "7",
+          "isrc": "USUAN2300008",
+          "original_filename": "Equatorial Complex.mp3",
+          "local_path": "data/music/ambient-tech/02-equatorial-complex.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Equatorial%20Complex.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Equatorial Complex Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 7686186
+        },
+        {
+          "title": "Cloud Dancer",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "ambient-tech",
+          "mood": [
+            "Grooving",
+            "Bouncy",
+            "Bright"
+          ],
+          "length": "00:03:40",
+          "bpm": "214",
+          "genre_id": "7",
+          "isrc": "USUAN2300007",
+          "original_filename": "Cloud Dancer.mp3",
+          "local_path": "data/music/ambient-tech/03-cloud-dancer.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cloud%20Dancer.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Cloud Dancer Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 7040022
+        },
+        {
+          "title": "Bleeping Demo",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "ambient-tech",
+          "mood": [
+            "Bright",
+            "Grooving",
+            "Relaxed"
+          ],
+          "length": "00:03:34",
+          "bpm": "74",
+          "genre_id": "7",
+          "isrc": "USUAN2000021",
+          "original_filename": "Bleeping Demo.mp3",
+          "local_path": "data/music/ambient-tech/04-bleeping-demo.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bleeping%20Demo.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Bleeping Demo Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 4277450
+        },
+        {
+          "title": "Neon Laser Horizon",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "ambient-tech",
+          "mood": [
+            "Grooving",
+            "Bright",
+            "Uplifting"
+          ],
+          "length": "00:02:58",
+          "bpm": "160",
+          "genre_id": "5",
+          "isrc": "USUAN2000023",
+          "original_filename": "Neon Laser Horizon.mp3",
+          "local_path": "data/music/ambient-tech/05-neon-laser-horizon.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Neon%20Laser%20Horizon.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Neon Laser Horizon Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 3573716
+        },
+        {
+          "title": "Newer Wave",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "ambient-tech",
+          "mood": [
+            "Grooving",
+            "Bright",
+            "Uplifting"
+          ],
+          "length": "00:02:55",
+          "bpm": "110",
+          "genre_id": "7",
+          "isrc": "USUAN2000024",
+          "original_filename": "Newer Wave.mp3",
+          "local_path": "data/music/ambient-tech/06-newer-wave.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Newer%20Wave.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Newer Wave Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 3494296
+        }
+      ]
+    },
+    {
+      "id": "cinematic-polish",
+      "label": "Cinematic Polish",
+      "description": "Slightly more produced tracks for intros, launches, and polished recaps.",
+      "tracks": [
+        {
+          "title": "Wholesome",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "cinematic-polish",
+          "mood": [
+            "Calm",
+            "Grooving",
+            "Relaxed"
+          ],
+          "length": "00:06:04",
+          "bpm": "128",
+          "genre_id": "22",
+          "isrc": "USUAN1900022",
+          "original_filename": "Wholesome.mp3",
+          "local_path": "data/music/cinematic-polish/01-wholesome.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wholesome.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Wholesome Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 14556390
+        },
+        {
+          "title": "Screen Saver",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "cinematic-polish",
+          "mood": [
+            "Calm",
+            "Grooving",
+            "Relaxed"
+          ],
+          "length": "00:03:02",
+          "bpm": "120",
+          "genre_id": "22",
+          "isrc": "USUAN1900046",
+          "original_filename": "Screen Saver.mp3",
+          "local_path": "data/music/cinematic-polish/02-screen-saver.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Screen%20Saver.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Screen Saver Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 7417751
+        },
+        {
+          "title": "Adding the Sun",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "cinematic-polish",
+          "mood": [
+            "Calm",
+            "Grooving",
+            "Uplifting"
+          ],
+          "length": "00:02:56",
+          "bpm": "90",
+          "genre_id": "2",
+          "isrc": "USUAN1900041",
+          "original_filename": "Adding the Sun.mp3",
+          "local_path": "data/music/cinematic-polish/03-adding-the-sun.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Adding%20the%20Sun.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Adding the Sun Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 2951782
+        },
+        {
+          "title": "Presenterator",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "cinematic-polish",
+          "mood": [
+            "Bouncy",
+            "Bright",
+            "Driving"
+          ],
+          "length": "00:04:15",
+          "bpm": "130",
+          "genre_id": "7",
+          "isrc": "USUAN1100842",
+          "original_filename": "Presenterator.mp3",
+          "local_path": "data/music/cinematic-polish/04-presenterator.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Presenterator.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Presenterator Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 10228616
+        },
+        {
+          "title": "Aurea Carmina",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "cinematic-polish",
+          "mood": [
+            "Bouncy",
+            "Bright",
+            "Grooving"
+          ],
+          "length": "00:03:31",
+          "bpm": "115",
+          "genre_id": "6",
+          "isrc": "USUAN1400006",
+          "original_filename": "Aurea Carmina.mp3",
+          "local_path": "data/music/cinematic-polish/05-aurea-carmina.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Aurea%20Carmina.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Aurea Carmina Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 8447095
+        },
+        {
+          "title": "Airport Lounge",
+          "artist": "Kevin MacLeod",
+          "source": "Incompetech",
+          "category": "cinematic-polish",
+          "mood": [
+            "Bouncy",
+            "Calming",
+            "Relaxed"
+          ],
+          "length": "00:05:08",
+          "bpm": "129",
+          "genre_id": "11",
+          "isrc": "USUAN1100806",
+          "original_filename": "Airport Lounge.mp3",
+          "local_path": "data/music/cinematic-polish/06-airport-lounge.mp3",
+          "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Airport%20Lounge.mp3",
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "attribution": "Airport Lounge Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/",
+          "bytes": 12309016
+        }
+      ]
+    }
+  ]
+}

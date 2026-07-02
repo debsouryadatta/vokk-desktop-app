@@ -1,0 +1,10 @@
+node_modules
+out
+release
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!.env.example
+
+.vokk

@@ -1,0 +1,49 @@
+appId: com.vokk.desktop
+productName: VOKK
+artifactName: VOKK-${version}-${os}-${arch}.${ext}
+electronLanguages:
+  - en
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+  - "!node_modules/.vite/**"
+  - "!node_modules/.cache/**"
+  - "!node_modules/**/*.ts"
+  - "!node_modules/**/src/**/*.ts"
+  - "!**/*.map"
+extraResources:
+  - from: build/vokk-home
+    to: vokk-home
+  - from: src/remotion
+    to: remotion
+asar: true
+asarUnpack:
+  - "**/*.node"
+  - "node_modules/@esbuild/**"
+  - "node_modules/@remotion/**"
+  - "node_modules/mediabunny/**"
+  - "node_modules/remotion/**"
+  - "node_modules/react/**"
+  - "node_modules/react-dom/**"
+mac:
+  category: public.app-category.video
+  target:
+    - target: dir
+    - target: dmg
+  icon: build/icon.icns
+win:
+  target:
+    - target: nsis
+  icon: build/icon.png
+linux:
+  category: AudioVideo
+  target:
+    - target: AppImage
+    - target: deb
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true

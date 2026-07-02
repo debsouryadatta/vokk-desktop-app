@@ -1,0 +1,63 @@
+{
+  "name": "vokk",
+  "private": true,
+  "version": "0.1.0",
+  "description": "VOKK local desktop video editor",
+  "author": "VOKK",
+  "type": "module",
+  "main": "./out/main/index.cjs",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "smoke": "npm run build && node scripts/tests/smoke-electron.mjs",
+    "smoke:codex-cleanup": "npm run build && node scripts/tests/smoke-codex-cleanup.mjs",
+    "smoke:export-cleanup": "npm run build && node scripts/tests/smoke-export-cleanup.mjs",
+    "audit:packaged": "node scripts/tests/audit-packaged-app.mjs",
+    "audit:mac-dmg": "node scripts/tests/audit-mac-dmg.mjs",
+    "package:dir": "CSC_IDENTITY_AUTO_DISCOVERY=false npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --dir --config electron-builder.yml",
+    "package:mac": "CSC_IDENTITY_AUTO_DISCOVERY=false npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --config electron-builder.yml",
+    "package:win": "npm run build && electron-builder --win --config electron-builder.yml",
+    "package:linux": "npm run build && electron-builder --linux --config electron-builder.yml",
+    "smoke:packaged": "VOKK_PACKAGED_EXECUTABLE=release/mac-arm64/VOKK.app/Contents/MacOS/VOKK node scripts/tests/smoke-electron.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-checkbox": "^1.3.4",
+    "@radix-ui/react-scroll-area": "^1.2.11",
+    "@radix-ui/react-separator": "^1.1.9",
+    "@radix-ui/react-slider": "^1.4.0",
+    "@radix-ui/react-tabs": "^1.1.14",
+    "@radix-ui/react-tooltip": "^1.2.9",
+    "@remotion/bundler": "^4.0.474",
+    "@remotion/media": "^4.0.474",
+    "@remotion/renderer": "^4.0.474",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "ffmpeg-static": "^5.3.0",
+    "lucide-react": "^0.545.0",
+    "radix-ui": "^1.5.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "remotion": "^4.0.474",
+    "shadcn": "^4.11.0",
+    "tailwind-merge": "^3.6.0",
+    "tw-animate-css": "^1.4.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "electron": "39.8.10",
+    "electron-builder": "^26.15.2",
+    "electron-vite": "^4.0.0",
+    "playwright": "^1.60.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.10"
+  },
+  "overrides": {
+    "fast-uri": "3.1.2"
+  }
+}
