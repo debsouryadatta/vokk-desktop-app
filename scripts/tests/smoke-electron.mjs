@@ -8,14 +8,16 @@ import { promisify } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 
 const execFileAsync = promisify(execFile);
-const repoRoot = path.resolve(import.meta.dirname, "../../..");
-const desktopRoot = path.resolve(import.meta.dirname, "..");
-const appEntry = path.join(repoRoot, "apps", "desktop", "out", "main", "index.cjs");
-const packagedExecutable = resolvePackagedExecutable(process.env.VOKK_PACKAGED_EXECUTABLE);
+const projectRoot = path.resolve(import.meta.dirname, "../..");
+const appEntry = path.join(projectRoot, "out", "main", "index.cjs");
+// Keep in sync with `packagedExecutable` in src/shared/config.ts
+const packagedExecutable = process.argv.includes("--packaged")
+  ? resolvePackagedExecutable("release/mac-arm64/VOKK.app/Contents/MacOS/VOKK")
+  : null;
 const vokkHome = fs.mkdtempSync(path.join(os.tmpdir(), "vokk-electron-smoke-"));
 const screenshotDir = path.join(vokkHome, "logs", "screenshots");
 fs.mkdirSync(screenshotDir, { recursive: true });
-const invalidSampleDir = path.join(repoRoot, "data", "uploads", "zzzz-vokk-invalid-smoke");
+const invalidSampleDir = path.join(projectRoot, "data", "uploads", "zzzz-vokk-invalid-smoke");
 const invalidSamplePath = path.join(invalidSampleDir, "original.mp4");
 fs.mkdirSync(invalidSampleDir, { recursive: true });
 fs.writeFileSync(invalidSamplePath, "not a real mp4");
@@ -696,7 +698,7 @@ async function launchApp({ executablePath, env }) {
 
   const remoteDebuggingPort = 49000 + Math.floor(Math.random() * 1000);
   const child = spawn(executablePath, [], {
-    cwd: repoRoot,
+    cwd: projectRoot,
     env: { ...env, VOKK_REMOTE_DEBUGGING_PORT: String(remoteDebuggingPort) },
     stdio: ["ignore", "pipe", "pipe"]
   });
@@ -754,7 +756,7 @@ async function waitForExit(child, timeoutMs) {
 function resolvePackagedExecutable(value) {
   const trimmed = value?.trim();
   if (!trimmed) return null;
-  return path.isAbsolute(trimmed) ? trimmed : path.resolve(desktopRoot, trimmed);
+  return path.isAbsolute(trimmed) ? trimmed : path.resolve(projectRoot, trimmed);
 }
 
 async function probeDuration(filePath) {

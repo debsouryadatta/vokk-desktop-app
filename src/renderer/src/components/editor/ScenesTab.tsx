@@ -286,10 +286,10 @@ function SceneCard({ scene, onAddBroll }: { scene: SceneGroup; onAddBroll: (targ
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Medias</DropdownMenuLabel>
-                <DropdownMenuItem disabled={!bundle.stockBrollAvailable} onSelect={() => openBrollPicker("video")}>
+                <DropdownMenuItem onSelect={() => openBrollPicker("video")}>
                   <Clapperboard /> B-roll videos
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled={!bundle.stockBrollAvailable} onSelect={() => openBrollPicker("image")}>
+                <DropdownMenuItem onSelect={() => openBrollPicker("image")}>
                   <ImageIcon /> Images
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => void uploadOwnBroll()}>

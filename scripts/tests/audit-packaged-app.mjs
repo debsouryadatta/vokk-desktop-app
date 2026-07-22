@@ -2,8 +2,9 @@ import asar from "@electron/asar";
 import fs from "node:fs";
 import path from "node:path";
 
-const desktopRoot = path.resolve(import.meta.dirname, "..");
-const appRoot = resolveAppRoot(process.env.VOKK_PACKAGED_APP);
+const projectRoot = path.resolve(import.meta.dirname, "../..");
+// Keep in sync with `packagedApp` in src/shared/config.ts
+const appRoot = resolveAppRoot("release/mac-arm64/VOKK.app");
 const resourcesRoot = path.join(appRoot, "Contents", "Resources");
 const appAsar = path.join(resourcesRoot, "app.asar");
 const unpackedRoot = path.join(resourcesRoot, "app.asar.unpacked");
@@ -91,7 +92,7 @@ console.log(
 
 function resolveAppRoot(value) {
   const raw = value?.trim() || "release/mac-arm64/VOKK.app";
-  return path.isAbsolute(raw) ? raw : path.resolve(desktopRoot, raw);
+  return path.isAbsolute(raw) ? raw : path.resolve(projectRoot, raw);
 }
 
 function normalizeAsarEntry(entry) {

@@ -7,8 +7,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
-const repoRoot = path.resolve(import.meta.dirname, "../../..");
-const appEntry = path.join(repoRoot, "apps", "desktop", "out", "main", "index.cjs");
+const projectRoot = path.resolve(import.meta.dirname, "../..");
+const appEntry = path.join(projectRoot, "out", "main", "index.cjs");
 const vokkHome = fs.mkdtempSync(path.join(os.tmpdir(), "vokk-export-cleanup-"));
 
 let app;

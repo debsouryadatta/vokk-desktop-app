@@ -9,10 +9,6 @@ import type { StockAsset } from "../core";
  * the vokk-media protocol.
  */
 
-// The user's personal Pexels key, mirrored from the VOKK web app; a
-// `pexelsKey` settings row or PEXELS_API_KEY env var overrides it.
-const DEFAULT_PEXELS_API_KEY = "1AmoKj6EJonXKED6ch6Eypr2GRWBFxm1OMJtO8I7ic09gymaicuxL53s";
-
 const SEARCH_TIMEOUT_MS = 10000;
 const DOWNLOAD_TIMEOUT_MS = 45000;
 
@@ -58,10 +54,6 @@ type PexelsPhoto = {
     original?: string;
   };
 };
-
-export function resolvePexelsApiKey(settingValue: string | null): string | null {
-  return settingValue?.trim() || process.env.PEXELS_API_KEY?.trim() || DEFAULT_PEXELS_API_KEY;
-}
 
 /** Only ever fetch media bytes from Pexels' own hosts, and only over https. */
 export function isAllowedPexelsUrl(value: string): boolean {

@@ -9,7 +9,7 @@ import {
   BUILTIN_CAPTION_STYLES,
   EXPORT_PRESETS
 } from "../core/constants";
-import { resolvePexelsApiKey } from "./pexels";
+import { vokkConfig } from "../shared/config";
 import type {
   AutoEditPresetId,
   Broll,
@@ -504,7 +504,12 @@ export class LocalStore {
   }
 
   getPexelsKey(): string | null {
-    return resolvePexelsApiKey(this.getSetting("pexelsKey"));
+    return this.getSetting("pexelsKey")?.trim() || null;
+  }
+
+  setPexelsKey(key: string | null) {
+    if (key) this.setSetting("pexelsKey", key);
+    else this.deleteSetting("pexelsKey");
   }
 
   /** Destination path for a downloaded/copied B-roll asset inside the project dir. */
@@ -1602,9 +1607,10 @@ export class LocalStore {
 }
 
 function resolveVokkHome() {
-  const override = process.env.VOKK_HOME?.trim();
-  if (override) return path.resolve(override);
-  return path.join(homeDir(), ".vokk");
+  const smokeOverride = process.env.VOKK_HOME?.trim();
+  if (smokeOverride) return path.resolve(smokeOverride);
+  if (vokkConfig.homePath) return path.resolve(vokkConfig.homePath);
+  return path.join(homeDir(), vokkConfig.homeDirName);
 }
 
 function homeDir() {

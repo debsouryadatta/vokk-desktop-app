@@ -4,8 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const repoRoot = path.resolve(import.meta.dirname, "../../..");
-const appEntry = path.join(repoRoot, "apps", "desktop", "out", "main", "index.cjs");
+const projectRoot = path.resolve(import.meta.dirname, "../..");
+const appEntry = path.join(projectRoot, "out", "main", "index.cjs");
 const vokkHome = fs.mkdtempSync(path.join(os.tmpdir(), "vokk-codex-cleanup-"));
 const fakeBin = path.join(vokkHome, "fake-bin");
 const pidFile = path.join(vokkHome, "codex.pid");

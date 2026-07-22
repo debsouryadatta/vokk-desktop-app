@@ -11,6 +11,7 @@ import { downloadPexelsAsset, isAllowedPexelsUrl, searchPexels, thumbnailDataUrl
 import type { CreateCaptionInput, CreateCutInput, CreateProjectInput, DesktopProjectBundle, ImportTranscriptInput, UpdateCaptionInput, UpdateCutInput, UpdateProjectInput } from "../shared/api";
 import type { EditSnapshot, LocalStore } from "./localStore";
 import { AUTO_EDIT_PRESETS, EXPORT_PRESETS } from "../core/constants";
+import { vokkConfig } from "../shared/config";
 
 const execFileAsync = promisify(execFile);
 const defaultWindowState = {
@@ -244,6 +245,19 @@ function bindIpc() {
     return getAssemblyAiStatus();
   });
 
+  handleTrusted("vokk:pexels-status", () => getPexelsStatus());
+
+  handleTrusted("vokk:set-pexels-key", (_event, key: unknown) => {
+    if (key !== null && typeof key !== "string") throw new Error("Pexels key is invalid.");
+    const trimmed = typeof key === "string" ? key.trim() : null;
+    if (trimmed && (trimmed.length < 16 || trimmed.length > 128)) {
+      throw new Error("That does not look like a Pexels API key.");
+    }
+    requireStore().setPexelsKey(trimmed || null);
+    logInfo("pexels.key_updated", { configured: Boolean(trimmed) });
+    return getPexelsStatus();
+  });
+
   handleTrusted("vokk:copy-text", (_event, text: unknown) => {
     if (typeof text !== "string" || text.length > 200000) throw new Error("Clipboard text is invalid.");
     clipboard.writeText(text);
@@ -362,7 +376,7 @@ function bindIpc() {
     const safeInput = validateStockSearchInput(input);
     const activeStore = requireStore();
     const apiKey = activeStore.getPexelsKey();
-    if (!apiKey) throw new Error("Stock search needs a Pexels API key.");
+    if (!apiKey) throw new Error("Add your Pexels API key first.");
     const project = activeStore.getProject(safeProjectId);
     if (!project) throw new Error("Project not found.");
     const orientation =
@@ -830,6 +844,14 @@ function getAssemblyAiStatus() {
   };
 }
 
+function getPexelsStatus() {
+  const key = requireStore().getPexelsKey();
+  return {
+    configured: Boolean(key),
+    maskedKey: key ? `${key.slice(0, 4)}••••${key.slice(-4)}` : null
+  };
+}
+
 async function generateCaptionsWithAssemblyAi(projectId: string) {
   assertNoActiveProjectJob(projectId);
   const apiKey = requireStore().getAssemblyAiKey();
@@ -1116,9 +1138,10 @@ function configureTestRemoteDebugging() {
 }
 
 function resolveVokkHomeForMain() {
-  const override = process.env.VOKK_HOME?.trim();
-  if (override) return path.resolve(override);
-  return path.join(process.env.HOME || process.env.USERPROFILE || process.cwd(), ".vokk");
+  const smokeOverride = process.env.VOKK_HOME?.trim();
+  if (smokeOverride) return path.resolve(smokeOverride);
+  if (vokkConfig.homePath) return path.resolve(vokkConfig.homePath);
+  return path.join(process.env.HOME || process.env.USERPROFILE || process.cwd(), vokkConfig.homeDirName);
 }
 
 type WindowState = {

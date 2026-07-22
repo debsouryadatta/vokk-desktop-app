@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const desktopRoot = path.resolve(import.meta.dirname, "..");
-const releaseRoot = path.join(desktopRoot, "release");
+const projectRoot = path.resolve(import.meta.dirname, "../..");
+const releaseRoot = path.join(projectRoot, "release");
 const maxDmgBytes = 500 * 1024 * 1024;
 const minDmgBytes = 100 * 1024 * 1024;
 

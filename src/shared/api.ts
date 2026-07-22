@@ -125,6 +125,11 @@ export type AssemblyAiStatus = {
   maskedKey: string | null;
 };
 
+export type PexelsStatus = {
+  configured: boolean;
+  maskedKey: string | null;
+};
+
 export type ExportResult = {
   project: Project;
   exportPath: string;
@@ -182,6 +187,8 @@ export type VokkDesktopApi = {
   deleteCut(projectId: string, cutId: string): Promise<DesktopProjectBundle | null>;
   undo(projectId: string): Promise<DesktopProjectBundle | null>;
   redo(projectId: string): Promise<DesktopProjectBundle | null>;
+  getPexelsStatus(): Promise<PexelsStatus>;
+  setPexelsKey(key: string | null): Promise<PexelsStatus>;
   searchStockAssets(projectId: string, input: StockSearchInput): Promise<StockAsset[]>;
   applyStockBroll(projectId: string, input: ApplyStockBrollInput): Promise<DesktopProjectBundle | null>;
   /** Opens a file picker; resolves null when the user cancels. */
