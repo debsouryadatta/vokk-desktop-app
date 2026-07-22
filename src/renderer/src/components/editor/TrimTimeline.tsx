@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Maximize2, Pause, Play, Scissors, SeparatorVertical, Trash2, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, Maximize2, Pause, Play, SeparatorVertical, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -11,7 +11,11 @@ import { useEditor } from "./EditorContext";
 const FILM_HEIGHT = 56;
 const WAVE_HEIGHT = 28;
 const STRIP_HEIGHT = FILM_HEIGHT + WAVE_HEIGHT;
-const MAX_ZOOM = 10;
+/** Zoom below 1 contracts the strip tighter than fit-to-panel (compact mode). */
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 9.5;
+/** Default sits at the middle of the slider so both directions have room. */
+const DEFAULT_ZOOM = (MIN_ZOOM + MAX_ZOOM) / 2;
 /** Pixels of pointer travel before a press becomes a drag selection. */
 const DRAG_THRESHOLD_PX = 5;
 /** Snap radius in pixels for drag selection and cut-edge dragging. */
@@ -22,6 +26,8 @@ type TimelineSelection =
   | { type: "range"; start: number; end: number }
   | { type: "cut"; cutId: string; start: number; end: number };
 
+type StagedRange = { start: number; end: number };
+
 type EdgeDrag = {
   cutId: string;
   edge: "start" | "end";
@@ -31,9 +37,10 @@ type EdgeDrag = {
 
 /**
  * Submagic-style trim timeline: filmstrip + waveform with a draggable
- * playhead. Drag across the strip (or click a section) to select a range and
- * press Delete to remove it; drag the edges of a removed range to fine-tune
- * it; click a removed range to restore it.
+ * playhead. Split at the playhead, then click a section (or drag a range) and
+ * press Delete to mark it for removal; "Apply trims" commits every marked
+ * range as one undoable step. Click a removed range to restore it, or drag
+ * its edges to fine-tune the cut.
  */
 export function TrimTimeline() {
   const { bundle, mutate, notify, playback } = useEditor();
@@ -41,11 +48,10 @@ export function TrimTimeline() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const [zoom, setZoom] = useState(1);
-  const [splitMode, setSplitMode] = useState(false);
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [splits, setSplits] = useState<number[]>([]);
+  const [staged, setStaged] = useState<StagedRange[]>([]);
   const [selection, setSelection] = useState<TimelineSelection | null>(null);
-  const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [edgeDrag, setEdgeDrag] = useState<EdgeDrag | null>(null);
 
   const contentWidth = Math.max(1, Math.round(viewportWidth * zoom));
@@ -82,14 +88,12 @@ export function TrimTimeline() {
     return list;
   }, [splits, appliedCuts, duration]);
 
-  const keptSegmentCount = useMemo(() => segments.filter((segment) => !segment.removed).length, [segments]);
-
   // Reset the local editing state when switching projects.
   useEffect(() => {
     setSplits([]);
+    setStaged([]);
     setSelection(null);
-    setSplitMode(false);
-    setZoom(1);
+    setZoom(DEFAULT_ZOOM);
   }, [bundle.project.id]);
 
   // Drop selections that mutations (or undo/redo) made stale.
@@ -144,6 +148,7 @@ export function TrimTimeline() {
       const radius = SNAP_PX / pps;
       const candidates: number[] = [0, duration, playback.currentTime];
       splits.forEach((split) => candidates.push(split));
+      staged.forEach((range) => candidates.push(range.start, range.end));
       appliedCuts.forEach((cut) => candidates.push(cut.start_time, cut.end_time));
       let best = time;
       let bestDistance = radius;
@@ -156,7 +161,7 @@ export function TrimTimeline() {
       }
       return best;
     },
-    [pps, duration, playback.currentTime, splits, appliedCuts]
+    [pps, duration, playback.currentTime, splits, staged, appliedCuts]
   );
 
   const scrub = useCallback(
@@ -186,19 +191,15 @@ export function TrimTimeline() {
   );
 
   /**
-   * Press on the strip: split mode adds a boundary; otherwise a drag selects
-   * an arbitrary range (with snapping) and a plain click selects the section
-   * under the pointer.
+   * Press on the strip: a drag selects an arbitrary range (with snapping), a
+   * plain click selects the section under the pointer, and clicking a range
+   * that is already marked for trimming unmarks it.
    */
   const handleStripPointerDown = useCallback(
     (event: React.PointerEvent) => {
       if (event.button !== 0) return;
       const downTime = timeAtClientX(event.clientX);
       const downX = event.clientX;
-      if (splitMode) {
-        addSplit(downTime);
-        return;
-      }
 
       let dragging = false;
       const onMove = (move: PointerEvent) => {
@@ -223,6 +224,12 @@ export function TrimTimeline() {
           return;
         }
         const time = timeAtClientX(up.clientX);
+        const stagedHit = staged.find((range) => time >= range.start && time < range.end);
+        if (stagedHit) {
+          setStaged((current) => current.filter((range) => range !== stagedHit));
+          setSelection(null);
+          return;
+        }
         const segment = segments.find((item) => time >= item.start && time < item.end);
         if (!segment) return;
         if (segment.removed) {
@@ -236,7 +243,7 @@ export function TrimTimeline() {
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
     },
-    [splitMode, segments, bundle.cuts, playback, timeAtClientX, snapTime, addSplit]
+    [segments, staged, bundle.cuts, playback, timeAtClientX, snapTime]
   );
 
   /** Drag a removed range's edge to fine-tune where the cut starts or ends. */
@@ -272,6 +279,15 @@ export function TrimTimeline() {
     [bundle.cuts, bundle.project.id, duration, mutate, snapTime, timeAtClientX]
   );
 
+  const stagedSeconds = useMemo(
+    () => staged.reduce((total, range) => total + (range.end - range.start), 0),
+    [staged]
+  );
+
+  /**
+   * Restores a removed range immediately; otherwise marks the selected range
+   * for trimming. Marked ranges only become cuts when "Apply trims" runs.
+   */
   const deleteSelection = useCallback(() => {
     if (!selection) return;
     if (selection.type === "cut") {
@@ -280,16 +296,42 @@ export function TrimTimeline() {
       void mutate(() => window.vokk.deleteCut(bundle.project.id, cutId));
       return;
     }
-    if (keptSegmentCount <= 1 && selection.end - selection.start >= duration - 0.05) {
+    const { start, end } = selection;
+    if (duration - removedSeconds - stagedSeconds - (end - start) < MIN_CUT_SECONDS) {
       notify("You can't remove the whole video.");
       return;
     }
-    const { start, end } = selection;
+    setSelection(null);
+    setStaged((current) => {
+      const merged = [...current, { start, end }].sort((a, b) => a.start - b.start);
+      return merged.reduce<StagedRange[]>((out, range) => {
+        const last = out.at(-1);
+        if (last && range.start <= last.end + 0.01) last.end = Math.max(last.end, range.end);
+        else out.push({ ...range });
+        return out;
+      }, []);
+    });
+  }, [selection, duration, removedSeconds, stagedSeconds, bundle.project.id, mutate, notify]);
+
+  /** Commits every marked range as cuts in one batch (one undo entry). */
+  const applyStaged = useCallback(() => {
+    if (!staged.length) return;
+    const ranges = staged;
+    setStaged([]);
+    setSplits([]);
     setSelection(null);
     void mutate(() =>
-      window.vokk.createCut(bundle.project.id, { startTime: start, endTime: end, transcriptExcerpt: "Timeline trim" })
+      window.vokk.createCuts(
+        bundle.project.id,
+        ranges.map((range) => ({
+          startTime: range.start,
+          endTime: range.end,
+          transcriptExcerpt: "Timeline trim"
+        }))
+      )
     );
-  }, [selection, keptSegmentCount, duration, bundle.project.id, mutate, notify]);
+    notify(ranges.length === 1 ? "Trim applied" : `${ranges.length} trims applied`);
+  }, [staged, bundle.project.id, mutate, notify]);
 
   // Delete/Backspace removes the selection; S splits at the playhead; Esc clears.
   useEffect(() => {
@@ -317,7 +359,7 @@ export function TrimTimeline() {
 
   const applyZoom = useCallback(
     (next: number) => {
-      const clamped = Math.min(MAX_ZOOM, Math.max(1, next));
+      const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
       const scroller = scrollRef.current;
       if (scroller && duration > 0 && viewportWidth > 0) {
         const centerTime = ((scroller.scrollLeft + viewportWidth / 2) / (viewportWidth * zoom)) * duration;
@@ -364,21 +406,6 @@ export function TrimTimeline() {
         <Tooltip delayDuration={350}>
           <TooltipTrigger asChild>
             <Button
-              variant={splitMode ? "default" : "outline"}
-              size="icon"
-              aria-label="Split mode"
-              aria-pressed={splitMode}
-              className={cn(!splitMode && "shadow-btn")}
-              onClick={() => setSplitMode((current) => !current)}
-            >
-              <Scissors className="size-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{splitMode ? "Exit split mode" : "Split mode — click the timeline to cut it into sections"}</TooltipContent>
-        </Tooltip>
-        <Tooltip delayDuration={350}>
-          <TooltipTrigger asChild>
-            <Button
               variant="outline"
               size="icon"
               aria-label="Split at playhead"
@@ -395,7 +422,7 @@ export function TrimTimeline() {
             <Button
               variant="outline"
               size="icon"
-              aria-label={selection?.type === "cut" ? "Restore removed section" : "Delete selected section"}
+              aria-label={selection?.type === "cut" ? "Restore removed section" : "Mark selected section for trimming"}
               className="shadow-btn disabled:opacity-40"
               disabled={!selection}
               onClick={deleteSelection}
@@ -404,9 +431,15 @@ export function TrimTimeline() {
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            {selection?.type === "cut" ? "Restore this removed section" : "Delete the selected section (⌫)"}
+            {selection?.type === "cut" ? "Restore this removed section" : "Mark the selected section for trimming (⌫)"}
           </TooltipContent>
         </Tooltip>
+        {staged.length > 0 ? (
+          <Button className="ml-1 h-8" onClick={applyStaged}>
+            <Check className="size-3.5" />
+            Apply trims ({staged.length})
+          </Button>
+        ) : null}
 
         <div className="mx-2 h-5 w-px bg-border" />
 
@@ -436,7 +469,7 @@ export function TrimTimeline() {
         </Button>
         <Slider
           value={[zoom]}
-          min={1}
+          min={MIN_ZOOM}
           max={MAX_ZOOM}
           step={0.25}
           onValueChange={([value]) => applyZoom(value)}
@@ -469,11 +502,9 @@ export function TrimTimeline() {
 
             {/* Strip */}
             <div
-              className={cn("relative overflow-hidden rounded-lg", splitMode ? "cursor-crosshair" : "cursor-pointer")}
+              className="relative cursor-pointer overflow-hidden rounded-lg"
               style={{ height: STRIP_HEIGHT }}
               onPointerDown={handleStripPointerDown}
-              onPointerMove={(event) => splitMode && setHoverTime(timeAtClientX(event.clientX))}
-              onPointerLeave={() => setHoverTime(null)}
             >
               <canvas data-role="filmstrip" className="block" style={{ width: contentWidth, height: FILM_HEIGHT }} />
               <canvas data-role="waveform" className="block" style={{ width: contentWidth, height: WAVE_HEIGHT }} />
@@ -497,9 +528,6 @@ export function TrimTimeline() {
                       <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums shadow-sm">
                         −{formatSeconds(cut.end_time - cut.start_time)}
                       </span>
-                    ) : null}
-                    {width >= 24 ? (
-                      <Scissors className="pointer-events-none absolute bottom-1.5 left-1/2 size-3.5 -translate-x-1/2 text-white drop-shadow" />
                     ) : null}
                     {/* Edge handles */}
                     <div
@@ -529,6 +557,25 @@ export function TrimTimeline() {
                 </div>
               ))}
 
+              {/* Ranges marked for trimming, pending Apply */}
+              {staged.map((range, index) => {
+                const left = (range.start / duration) * contentWidth;
+                const width = Math.max(4, ((range.end - range.start) / duration) * contentWidth);
+                return (
+                  <div
+                    key={`${range.start}-${range.end}-${index}`}
+                    className="absolute top-0 h-full border-2 border-dashed border-primary bg-primary/20"
+                    style={{ left, width }}
+                  >
+                    {width >= 88 ? (
+                      <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold whitespace-nowrap text-primary-foreground tabular-nums shadow-sm">
+                        −{formatSeconds(range.end - range.start)} · pending
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })}
+
               {/* Selection highlight */}
               {selection ? (
                 <div
@@ -544,19 +591,12 @@ export function TrimTimeline() {
                   {selection.type === "range" &&
                   ((selection.end - selection.start) / duration) * contentWidth >= 76 ? (
                     <span className="absolute -top-0.5 left-1/2 -translate-x-1/2 rounded-b bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground tabular-nums whitespace-nowrap">
-                      {formatSeconds(selection.end - selection.start)} · ⌫ to cut
+                      {formatSeconds(selection.end - selection.start)} · ⌫ to mark
                     </span>
                   ) : null}
                 </div>
               ) : null}
 
-              {/* Split-mode hover ghost */}
-              {splitMode && hoverTime !== null ? (
-                <div
-                  className="pointer-events-none absolute top-0 h-full w-px bg-primary/80"
-                  style={{ left: (hoverTime / duration) * contentWidth }}
-                />
-              ) : null}
             </div>
 
             {/* Playhead */}

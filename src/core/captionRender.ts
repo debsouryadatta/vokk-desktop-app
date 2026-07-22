@@ -126,11 +126,17 @@ export function captionCssForStyle(style: CaptionStyle): CaptionCss {
   }
 
   if (gradientMain) {
-    // Gradient ink (Hormozi 4): clip the gradient to the glyphs per word.
+    // Gradient ink (Hormozi 4 / Jess): clip the gradient to the glyphs per
+    // word. Text-shadow would bleed through the transparent fill, so depth
+    // comes from a drop-shadow filter on the rendered pixels instead.
+    container.textShadow = "none";
     word.backgroundImage = style.color_main;
     word.WebkitBackgroundClip = "text";
     word.backgroundClip = "text";
     word.color = "transparent";
+    word.filter = isLightColor(style.color_shadow)
+      ? `drop-shadow(0 0 0.1em ${style.color_shadow}) drop-shadow(0 0.04em 0.08em rgba(0,0,0,0.45))`
+      : "drop-shadow(0 0.05em 0.1em rgba(0,0,0,0.6))";
     highlightedWord.backgroundImage = "none";
     highlightedWord.WebkitBackgroundClip = "text";
     highlightedWord.backgroundClip = "text";

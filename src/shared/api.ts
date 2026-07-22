@@ -1,4 +1,4 @@
-import type { AutoEditPresetId, ExportPresetId, Project, ProjectBundle } from "../core";
+import type { AutoEditPresetId, ExportPresetId, Project, ProjectBundle, StockAsset } from "../core";
 
 export type DesktopSettings = {
   vokkHome: string;
@@ -105,6 +105,21 @@ export type ImportTranscriptInput = {
   text: string;
 };
 
+export type StockSearchInput = {
+  query: string;
+  type: "video" | "image";
+};
+
+export type BrollRangeInput = {
+  startTime: number;
+  endTime: number;
+};
+
+export type ApplyStockBrollInput = BrollRangeInput & {
+  asset: StockAsset;
+  query?: string | null;
+};
+
 export type AssemblyAiStatus = {
   configured: boolean;
   maskedKey: string | null;
@@ -167,6 +182,11 @@ export type VokkDesktopApi = {
   deleteCut(projectId: string, cutId: string): Promise<DesktopProjectBundle | null>;
   undo(projectId: string): Promise<DesktopProjectBundle | null>;
   redo(projectId: string): Promise<DesktopProjectBundle | null>;
+  searchStockAssets(projectId: string, input: StockSearchInput): Promise<StockAsset[]>;
+  applyStockBroll(projectId: string, input: ApplyStockBrollInput): Promise<DesktopProjectBundle | null>;
+  /** Opens a file picker; resolves null when the user cancels. */
+  addLocalBroll(projectId: string, input: BrollRangeInput): Promise<DesktopProjectBundle | null>;
+  removeBroll(projectId: string, brollId: string): Promise<DesktopProjectBundle | null>;
   importTranscript(projectId: string, input: ImportTranscriptInput): Promise<DesktopProjectBundle | null>;
   deleteProject(projectId: string): Promise<boolean>;
   exportProject(projectId: string): Promise<ExportResult>;

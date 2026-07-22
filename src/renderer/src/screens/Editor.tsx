@@ -128,6 +128,7 @@ function useUndoRedo(
 
 function usePlayback(bundle: DesktopProjectBundle): Playback {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const musicRef = useRef<HTMLAudioElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const restoreRef = useRef({ time: 0, playing: false });
   const [currentTime, setCurrentTime] = useState(0);
@@ -135,6 +136,9 @@ function usePlayback(bundle: DesktopProjectBundle): Playback {
   const [playing, setPlaying] = useState(false);
   const [rate, setRateState] = useState(1);
   const [muted, setMutedState] = useState(false);
+
+  const musicVolumeRef = useRef(bundle.project.bg_music_volume);
+  musicVolumeRef.current = bundle.project.bg_music_volume;
 
   const duration = useMemo(() => {
     return Math.max(
@@ -183,6 +187,23 @@ function usePlayback(bundle: DesktopProjectBundle): Playback {
             playing: !video.paused && !video.ended
           };
         }
+
+        // Background music shadows the video: same transport, own loop position.
+        const music = musicRef.current;
+        if (music) {
+          const active = !video.paused && !video.ended;
+          music.muted = video.muted;
+          if (music.playbackRate !== video.playbackRate) music.playbackRate = video.playbackRate;
+          const volume = Math.min(1, Math.max(0, musicVolumeRef.current));
+          if (Math.abs(music.volume - volume) > 0.005) music.volume = volume;
+          if (active && music.paused) {
+            const loopLength = Number.isFinite(music.duration) && music.duration > 0 ? music.duration : 0;
+            if (loopLength > 0) music.currentTime = video.currentTime % loopLength;
+            void music.play().catch(() => undefined);
+          } else if (!active && !music.paused) {
+            music.pause();
+          }
+        }
       }
       frame = requestAnimationFrame(tick);
     };
@@ -224,12 +245,11 @@ function usePlayback(bundle: DesktopProjectBundle): Playback {
     if (videoRef.current) videoRef.current.muted = next;
   }, []);
 
-  const stepFrame = useCallback(
-    (direction: 1 | -1) => {
+  const skip = useCallback(
+    (seconds: number) => {
       const video = videoRef.current;
       if (!video) return;
-      video.pause();
-      seek(video.currentTime + direction / 30);
+      seek(video.currentTime + seconds);
     },
     [seek]
   );
@@ -249,6 +269,7 @@ function usePlayback(bundle: DesktopProjectBundle): Playback {
 
   return {
     videoRef,
+    musicRef,
     stageRef,
     restoreRef,
     currentTime,
@@ -260,7 +281,7 @@ function usePlayback(bundle: DesktopProjectBundle): Playback {
     togglePlay,
     setRate,
     setMuted,
-    stepFrame
+    skip
   };
 }
 

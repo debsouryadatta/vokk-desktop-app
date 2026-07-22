@@ -94,6 +94,56 @@
     -webkit-app-region: no-drag;
   }
 
+  /* Caption entrances: pop/fade/rise in place, never sliding in horizontally.
+     These animate an inner wrapper so the centering translate on the
+     positioned parent is never overridden by animation keyframes. */
+  .caption-anim-pop {
+    animation: caption-pop-in 160ms ease-out both;
+  }
+
+  .caption-anim-fade {
+    animation: caption-fade-in 150ms ease-out both;
+  }
+
+  .caption-anim-rise {
+    animation: caption-rise-in 180ms ease-out both;
+  }
+
+  @keyframes caption-pop-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes caption-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes caption-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   /* Submagic-style diagonal hatch for removed trim ranges. */
   .trim-removed-hatch {
     background-image: repeating-linear-gradient(

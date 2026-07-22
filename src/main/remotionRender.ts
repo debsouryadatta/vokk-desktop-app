@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 import { BUILTIN_CAPTION_STYLES, EXPORT_PRESETS } from "../core/constants";
 import { buildPlaybackSegments, sourceRangeToOutputSegments } from "../core/cuts";
-import type { CaptionChunk, Cut, Project } from "../core";
+import type { Broll, CaptionChunk, Cut, Project } from "../core";
 import type { CancelSignal, renderMedia, selectComposition } from "@remotion/renderer";
 import type { VokkRenderProps } from "../remotion/types";
 
@@ -22,6 +22,7 @@ export async function renderProjectWithRemotion(input: {
   project: Project;
   captions: CaptionChunk[];
   cuts: Cut[];
+  brolls?: Broll[];
   outputPath: string;
   cancelSignal?: CancelSignal;
   onProgress?: (progress: number) => void;
@@ -33,9 +34,11 @@ export async function renderProjectWithRemotion(input: {
   const sourceDurationSeconds = durationFromTimeline(input.project, input.captions, input.cuts);
   const playbackSegments = buildPlaybackSegments(sourceDurationSeconds, input.cuts);
   const durationInFrames = durationFromSegments(playbackSegments, fps);
+  const brolls = (input.brolls ?? []).filter((broll) => broll.asset_path && fs.existsSync(broll.asset_path));
   const assetServer = await createAssetServer([
     ["video", input.project.original_path],
-    ["music", input.project.bg_music_path]
+    ["music", input.project.bg_music_path],
+    ...brolls.map((broll, index): [string, string | null] => [`broll-${index}`, broll.asset_path])
   ]);
 
   const props: VokkRenderProps = {
@@ -49,6 +52,17 @@ export async function renderProjectWithRemotion(input: {
       outputStart: segment.outputStart,
       outputEnd: segment.outputEnd
     })),
+    brolls: brolls.flatMap((broll, index) => {
+      const src = assetServer.urlFor(`broll-${index}`);
+      if (!src) return [];
+      return sourceRangeToOutputSegments(playbackSegments, broll.start_time, broll.end_time).map((segment) => ({
+        src,
+        type: broll.asset_type,
+        startTime: segment.outputStart,
+        endTime: segment.outputEnd,
+        clipOffset: Math.max(0, segment.sourceStart - broll.start_time)
+      }));
+    }),
     width: exportPreset.width,
     height: exportPreset.height,
     durationInFrames,
@@ -309,11 +323,15 @@ async function createAssetServer(entries: Array<[string, string | null]>) {
 
 function contentType(filePath: string) {
   const ext = path.extname(filePath).toLowerCase();
-  if (ext === ".mp4") return "video/mp4";
+  if (ext === ".mp4" || ext === ".m4v") return "video/mp4";
   if (ext === ".mov") return "video/quicktime";
   if (ext === ".webm") return "video/webm";
   if (ext === ".mp3") return "audio/mpeg";
   if (ext === ".aac") return "audio/aac";
   if (ext === ".wav") return "audio/wav";
+  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
+  if (ext === ".png") return "image/png";
+  if (ext === ".gif") return "image/gif";
+  if (ext === ".webp") return "image/webp";
   return "application/octet-stream";
 }

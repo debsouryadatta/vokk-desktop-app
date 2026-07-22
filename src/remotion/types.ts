@@ -20,12 +20,23 @@ export type RenderPlaybackSegment = {
   outputEnd: number;
 };
 
+/** Full-frame B-roll overlay on the output timeline (already cut-mapped). */
+export type RenderBroll = {
+  src: string;
+  type: "video" | "image";
+  startTime: number;
+  endTime: number;
+  /** Seconds into the clip at which this overlay window begins. */
+  clipOffset: number;
+};
+
 export type VokkRenderProps = {
   videoSrc: string;
   musicSrc: string | null;
   musicVolume: number;
   captions: RenderCaption[];
   playbackSegments: RenderPlaybackSegment[];
+  brolls: RenderBroll[];
   width: number;
   height: number;
   durationInFrames: number;

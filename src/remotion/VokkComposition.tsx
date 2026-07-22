@@ -1,5 +1,5 @@
 import { Audio, Video } from "@remotion/media";
-import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { accentWordIndex, captionCssForStyle, highlightColorForWord } from "../core/captionRender";
 import { BUILTIN_CAPTION_STYLES } from "../core/constants";
 import type { CSSProperties } from "react";
@@ -42,6 +42,7 @@ export function VokkComposition({
   musicVolume,
   captions,
   playbackSegments,
+  brolls,
   captionFontSize,
   captionPositionPct,
   captionPositionXPct,
@@ -74,6 +75,27 @@ export function VokkComposition({
             objectFit="cover"
             style={{ width: "100%", height: "100%" }}
           />
+        </Sequence>
+      ))}
+      {(brolls ?? []).map((broll, index) => (
+        <Sequence
+          key={`broll-${broll.startTime}-${index}`}
+          from={Math.round(broll.startTime * fps)}
+          durationInFrames={Math.max(1, Math.round((broll.endTime - broll.startTime) * fps))}
+          name={`B-roll ${index + 1}`}
+        >
+          {broll.type === "image" ? (
+            <Img src={broll.src} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ) : (
+            <Video
+              src={broll.src}
+              muted
+              loop
+              trimBefore={Math.round(broll.clipOffset * fps)}
+              objectFit="cover"
+              style={{ width: "100%", height: "100%" }}
+            />
+          )}
         </Sequence>
       ))}
       {musicSrc ? <Audio src={musicSrc} volume={musicVolume} loop /> : null}

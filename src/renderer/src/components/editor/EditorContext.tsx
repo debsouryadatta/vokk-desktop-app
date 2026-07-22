@@ -4,6 +4,8 @@ import type { DesktopProjectBundle } from "../../../../shared/api";
 
 export type Playback = {
   videoRef: RefObject<HTMLVideoElement | null>;
+  /** Background music element; playback keeps it in lockstep with the video. */
+  musicRef: RefObject<HTMLAudioElement | null>;
   stageRef: RefObject<HTMLDivElement | null>;
   /** Last stable time/playing state, used to survive media element reloads. */
   restoreRef: RefObject<{ time: number; playing: boolean }>;
@@ -16,7 +18,8 @@ export type Playback = {
   togglePlay: () => void;
   setRate: (rate: number) => void;
   setMuted: (muted: boolean) => void;
-  stepFrame: (direction: 1 | -1) => void;
+  /** Jumps the playhead by a signed number of seconds. */
+  skip: (seconds: number) => void;
 };
 
 export type EditorContextValue = {

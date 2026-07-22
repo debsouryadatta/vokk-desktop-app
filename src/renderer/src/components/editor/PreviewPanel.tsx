@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   Maximize,
@@ -6,7 +6,7 @@ import {
   Music2,
   Pause,
   Play,
-  Scissors,
+  SeparatorVertical,
   SkipBack,
   SkipForward,
   Volume2,
@@ -38,15 +38,17 @@ type PreviewPanelProps = {
 export function PreviewPanel({ onOpenAudio, onOpenTrim }: PreviewPanelProps) {
   const { bundle, playback } = useEditor();
   const preset = EXPORT_PRESETS.find((item) => item.id === bundle.project.export_preset) ?? EXPORT_PRESETS[0];
+  const selectedTrack = bundle.musicTracks.find((track) => track.local_path === bundle.project.bg_music_path);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center gap-2 px-4 py-3">
-        <Button variant="outline" className="shadow-btn" onClick={onOpenAudio}>
-          <Music2 className="size-4" /> Audio
+        <Button variant="outline" className="max-w-48 shadow-btn" onClick={onOpenAudio}>
+          <Music2 className="size-4" />
+          <span className="truncate">{selectedTrack ? selectedTrack.title : "Audio"}</span>
         </Button>
         <Button variant="outline" className="shadow-btn" onClick={onOpenTrim}>
-          <Scissors className="size-4" /> Trim
+          <SeparatorVertical className="size-4" /> Trim
         </Button>
         <div className="flex-1" />
         <span className="rounded-md bg-secondary px-2 py-1 text-xs font-semibold text-muted-foreground">
@@ -71,16 +73,16 @@ export function PreviewPanel({ onOpenAudio, onOpenTrim }: PreviewPanelProps) {
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Back one frame"
-            onClick={() => playback.stepFrame(-1)}
+            aria-label="Back 1 second"
+            onClick={() => playback.skip(-1)}
           >
             <SkipBack className="size-4" />
           </Button>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Forward one frame"
-            onClick={() => playback.stepFrame(1)}
+            aria-label="Forward 1 second"
+            onClick={() => playback.skip(1)}
           >
             <SkipForward className="size-4" />
           </Button>
@@ -241,13 +243,15 @@ function VideoStage({ presetWidth, presetHeight }: { presetWidth: number; preset
               No video attached
             </div>
           )}
+          {bundle.bgMusicUrl ? <audio ref={playback.musicRef} src={bundle.bgMusicUrl} loop /> : null}
+          <BrollLayer />
           {activeCaption && css && captionScale > 0 ? (
+            // Positioning lives on this wrapper and the entrance animation on the
+            // inner element: CSS animations override `transform`, so animating the
+            // same node would cancel the centering translate mid-flight and make
+            // captions slide in from the side.
             <div
-              key={activeCaption.id}
-              className={cn(
-                "pointer-events-none absolute animate-in duration-150",
-                style.animation === "fade" ? "fade-in" : "fade-in zoom-in-90"
-              )}
+              className="pointer-events-none absolute"
               style={{
                 left: `${bundle.project.caption_position_x_pct}%`,
                 top: `${bundle.project.caption_position_pct}%`,
@@ -257,6 +261,16 @@ function VideoStage({ presetWidth, presetHeight }: { presetWidth: number; preset
                 ...(css.container as CSSProperties)
               }}
             >
+              <div
+                key={activeCaption.id}
+                className={
+                  style.animation === "fade" || style.animation === "reveal"
+                    ? "caption-anim-fade"
+                    : style.animation === "slide-up"
+                      ? "caption-anim-rise"
+                      : "caption-anim-pop"
+                }
+              >
               {words.map((word, index) => {
                 const wordActive = playback.currentTime >= word.start && playback.currentTime < word.end;
                 const isReveal = style.animation === "reveal";
@@ -295,12 +309,83 @@ function VideoStage({ presetWidth, presetHeight }: { presetWidth: number; preset
                   </span>
                 );
               })}
+              </div>
             </div>
           ) : null}
         </div>
         {isFullscreen ? <FullscreenControls /> : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * Full-frame B-roll overlay between the base video and the captions. Videos
+ * loop muted in cover mode and follow the main transport.
+ */
+function BrollLayer() {
+  const { bundle, playback } = useEditor();
+  const brollVideoRef = useRef<HTMLVideoElement | null>(null);
+  const active = useMemo(
+    () =>
+      bundle.brolls.find(
+        (broll) =>
+          Boolean(broll.asset_url) &&
+          playback.currentTime >= broll.start_time &&
+          playback.currentTime < broll.end_time
+      ) ?? null,
+    [bundle.brolls, playback.currentTime]
+  );
+
+  const alignBrollTime = useCallback(
+    (element: HTMLVideoElement, broll: { start_time: number }) => {
+      const clipLength = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : 0;
+      const offset = Math.max(0, playback.currentTime - broll.start_time);
+      element.currentTime = clipLength > 0 ? offset % clipLength : offset;
+    },
+    [playback.currentTime]
+  );
+
+  // Follow the transport: play/pause with the main video and stay roughly in
+  // sync after seeks (quarter-second buckets keep this cheap).
+  const playing = playback.playing;
+  const timeBucket = Math.round(playback.currentTime * 4);
+  useEffect(() => {
+    const element = brollVideoRef.current;
+    if (!element || !active || active.asset_type !== "video") return;
+    const clipLength = Number.isFinite(element.duration) && element.duration > 0 ? element.duration : 0;
+    if (clipLength > 0) {
+      const expected = (playback.currentTime - active.start_time) % clipLength;
+      if (Math.abs(element.currentTime - expected) > 0.4) element.currentTime = Math.max(0, expected);
+    }
+    if (playing && element.paused) void element.play().catch(() => undefined);
+    else if (!playing && !element.paused) element.pause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id, playing, timeBucket]);
+
+  if (!active?.asset_url) return null;
+
+  return active.asset_type === "image" ? (
+    <img
+      key={active.id}
+      src={active.asset_url}
+      alt=""
+      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+    />
+  ) : (
+    <video
+      key={active.id}
+      ref={brollVideoRef}
+      src={active.asset_url}
+      muted
+      loop
+      playsInline
+      onLoadedMetadata={(event) => {
+        alignBrollTime(event.currentTarget, active);
+        if (playback.playing) void event.currentTarget.play().catch(() => undefined);
+      }}
+      className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+    />
   );
 }
 

@@ -9,8 +9,10 @@ import {
   BUILTIN_CAPTION_STYLES,
   EXPORT_PRESETS
 } from "../core/constants";
+import { resolvePexelsApiKey } from "./pexels";
 import type {
   AutoEditPresetId,
+  Broll,
   CaptionChunk,
   CaptionStyle,
   CaptionWord,
@@ -19,6 +21,7 @@ import type {
   MusicTrack,
   Project,
   Scene,
+  StockAssetProvider,
   Transcript
 } from "../core";
 import type {
@@ -41,6 +44,7 @@ import type { CancelSignal } from "@remotion/renderer";
 import initialSchemaSql from "./migrations/001_initial_schema.sql?raw";
 import cutsSchemaSql from "./migrations/002_cuts.sql?raw";
 import transcriptsSchemaSql from "./migrations/003_transcripts.sql?raw";
+import brollsSchemaSql from "./migrations/004_brolls.sql?raw";
 
 const execFileAsync = promisify(execFile);
 
@@ -61,6 +65,7 @@ export type EditSnapshot = {
   captions: SnapshotRow[];
   scenes: SnapshotRow[];
   cuts: SnapshotRow[];
+  brolls: SnapshotRow[];
   transcripts: SnapshotRow[];
 };
 
@@ -95,6 +100,11 @@ const migrations = [
     version: 3,
     name: "transcripts",
     sql: transcriptsSchemaSql
+  },
+  {
+    version: 4,
+    name: "brolls",
+    sql: brollsSchemaSql
   }
 ];
 
@@ -493,6 +503,103 @@ export class LocalStore {
     return this.getProjectBundle(projectId, () => null);
   }
 
+  getPexelsKey(): string | null {
+    return resolvePexelsApiKey(this.getSetting("pexelsKey"));
+  }
+
+  /** Destination path for a downloaded/copied B-roll asset inside the project dir. */
+  newBrollAssetPath(projectId: string, fileName: string) {
+    if (!this.getProject(projectId)) throw new Error("Project not found.");
+    const safeName = fileName.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-120);
+    const brollDir = path.join(this.projectDirs(projectId).assetsDir, "brolls");
+    fs.mkdirSync(brollDir, { recursive: true });
+    return this.assertInsideVokk(path.join(brollDir, `${randomUUID().slice(0, 8)}-${safeName}`));
+  }
+
+  /** Copies a user-chosen media file into the project and infers its type. */
+  importLocalBrollFile(projectId: string, sourcePath: string): { assetPath: string; assetType: "video" | "image" } {
+    const resolved = path.resolve(sourcePath);
+    if (!fs.existsSync(resolved)) throw new Error("The selected file does not exist.");
+    const ext = path.extname(resolved).toLowerCase();
+    const videoExts = [".mp4", ".mov", ".webm", ".m4v"];
+    const imageExts = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
+    if (!videoExts.includes(ext) && !imageExts.includes(ext)) {
+      throw new Error("Choose a video (mp4, mov, webm) or image (jpg, png, gif, webp) file.");
+    }
+    const stat = fs.statSync(resolved);
+    if (stat.size > 800 * 1024 * 1024) throw new Error("B-roll file is larger than the 800 MB limit.");
+    const destination = this.newBrollAssetPath(projectId, path.basename(resolved));
+    fs.copyFileSync(resolved, destination);
+    return { assetPath: destination, assetType: videoExts.includes(ext) ? "video" : "image" };
+  }
+
+  /** One B-roll per moment: inserting clears any existing overlap first. */
+  createBroll(
+    projectId: string,
+    input: {
+      startTime: number;
+      endTime: number;
+      assetPath: string;
+      assetType: "video" | "image";
+      provider: StockAssetProvider;
+      title?: string | null;
+      author?: string | null;
+      sourceUrl?: string | null;
+      searchQuery?: string | null;
+    }
+  ): DesktopProjectBundle | null {
+    if (!this.getProject(projectId)) return null;
+    const range = normalizeCutRange(input.startTime, input.endTime);
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.db
+        .prepare("DELETE FROM brolls WHERE project_id = ? AND start_time < ? AND end_time > ?")
+        .run(projectId, range.endTime, range.startTime);
+      this.db
+        .prepare(
+          `INSERT INTO brolls (
+            id, project_id, start_time, end_time, asset_path, asset_type, provider,
+            title, author, source_url, search_query, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          randomUUID(),
+          projectId,
+          range.startTime,
+          range.endTime,
+          input.assetPath,
+          input.assetType,
+          input.provider,
+          input.title ?? null,
+          input.author ?? null,
+          input.sourceUrl ?? null,
+          input.searchQuery ?? null,
+          new Date().toISOString()
+        );
+      this.markProjectDraftChanged(projectId);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+    return this.getProjectBundle(projectId, () => null);
+  }
+
+  removeBroll(projectId: string, brollId: string): DesktopProjectBundle | null {
+    if (!this.getProject(projectId)) return null;
+    // The asset file stays on disk so undo can bring the row back.
+    this.db.prepare("DELETE FROM brolls WHERE id = ? AND project_id = ?").run(brollId, projectId);
+    this.markProjectDraftChanged(projectId);
+    return this.getProjectBundle(projectId, () => null);
+  }
+
+  getBrolls(projectId: string): Broll[] {
+    return this.db
+      .prepare("SELECT * FROM brolls WHERE project_id = ? ORDER BY start_time ASC")
+      .all(projectId)
+      .map((row) => this.mapBroll(row));
+  }
+
   /**
    * Captures every user-editable row for a project so undo/redo can restore
    * it wholesale. Raw rows round-trip through SQLite untouched.
@@ -510,6 +617,7 @@ export class LocalStore {
       captions: this.db.prepare("SELECT * FROM captions WHERE project_id = ?").all(projectId) as EditSnapshot["captions"],
       scenes: this.db.prepare("SELECT * FROM scenes WHERE project_id = ?").all(projectId) as EditSnapshot["scenes"],
       cuts: this.db.prepare("SELECT * FROM cuts WHERE project_id = ?").all(projectId) as EditSnapshot["cuts"],
+      brolls: this.db.prepare("SELECT * FROM brolls WHERE project_id = ?").all(projectId) as EditSnapshot["brolls"],
       transcripts: this.db.prepare("SELECT * FROM transcripts WHERE project_id = ?").all(projectId) as EditSnapshot["transcripts"]
     };
   }
@@ -534,9 +642,9 @@ export class LocalStore {
           snapshot.project.caption_style_id,
           projectId
         );
-      for (const table of ["captions", "scenes", "cuts", "transcripts"] as const) {
+      for (const table of ["captions", "scenes", "cuts", "brolls", "transcripts"] as const) {
         this.db.prepare(`DELETE FROM ${table} WHERE project_id = ?`).run(projectId);
-        for (const row of snapshot[table]) {
+        for (const row of snapshot[table] ?? []) {
           const columns = Object.keys(row);
           this.db
             .prepare(`INSERT INTO ${table} (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`)
@@ -641,6 +749,7 @@ export class LocalStore {
         project,
         captions: this.getCaptions(projectId),
         cuts: this.getCuts(projectId),
+        brolls: this.getBrolls(projectId),
         outputPath: tempExportPath,
         cancelSignal: options.cancelSignal,
         onProgress: (progress) => {
@@ -710,6 +819,10 @@ export class LocalStore {
       scenes,
       overlays: [],
       cuts: this.getCuts(projectId),
+      brolls: this.getBrolls(projectId).map((broll) => ({
+        ...broll,
+        asset_url: mediaUrl(broll.asset_path)
+      })),
       zooms: [],
       musicTracks: this.getMusicTracks(),
       waveformUrl: null,
@@ -718,7 +831,7 @@ export class LocalStore {
       exportUrl: mediaUrl(project.export_path),
       thumbnailUrl: mediaUrl(project.thumbnail_path),
       thumbnailFrameCount: 0,
-      stockBrollAvailable: false,
+      stockBrollAvailable: Boolean(this.getPexelsKey()),
       editPlan: this.getLatestCodexEditPlan(projectId)
     };
   }
@@ -1417,6 +1530,23 @@ export class LocalStore {
       transition_out: item.transition_out as Scene["transition_out"],
       ai_confidence: null,
       source: "user"
+    };
+  }
+
+  private mapBroll(row: unknown): Broll {
+    const item = row as Record<string, unknown>;
+    return {
+      id: String(item.id),
+      project_id: String(item.project_id),
+      start_time: Number(item.start_time ?? 0),
+      end_time: Number(item.end_time ?? 0),
+      asset_path: String(item.asset_path),
+      asset_type: item.asset_type === "image" ? "image" : "video",
+      provider: item.provider === "local" ? "local" : "pexels",
+      title: nullableString(item.title),
+      author: nullableString(item.author),
+      source_url: nullableString(item.source_url),
+      search_query: nullableString(item.search_query)
     };
   }
 

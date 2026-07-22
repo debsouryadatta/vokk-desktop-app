@@ -7,6 +7,7 @@ import { execFile, type ChildProcess, type ExecFileOptions } from "node:child_pr
 import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { LocalLogger } from "./logger";
+import { downloadPexelsAsset, isAllowedPexelsUrl, searchPexels, thumbnailDataUrl } from "./pexels";
 import type { CreateCaptionInput, CreateCutInput, CreateProjectInput, DesktopProjectBundle, ImportTranscriptInput, UpdateCaptionInput, UpdateCutInput, UpdateProjectInput } from "../shared/api";
 import type { EditSnapshot, LocalStore } from "./localStore";
 import { AUTO_EDIT_PRESETS, EXPORT_PRESETS } from "../core/constants";
@@ -356,6 +357,104 @@ function bindIpc() {
     return attachHistory(safeProjectId, freshProjectBundle(safeProjectId));
   });
 
+  handleTrusted("vokk:search-stock-assets", async (_event, projectId: string, input: unknown) => {
+    const safeProjectId = validateId(projectId, "Project");
+    const safeInput = validateStockSearchInput(input);
+    const activeStore = requireStore();
+    const apiKey = activeStore.getPexelsKey();
+    if (!apiKey) throw new Error("Stock search needs a Pexels API key.");
+    const project = activeStore.getProject(safeProjectId);
+    if (!project) throw new Error("Project not found.");
+    const orientation =
+      project.aspect_ratio === "16:9" ? "landscape" : project.aspect_ratio === "1:1" ? "square" : "portrait";
+    const assets = await searchPexels({
+      apiKey,
+      query: safeInput.query,
+      type: safeInput.type,
+      orientation,
+      perPage: 18
+    });
+    // Thumbnails ride along as data URLs because the renderer cannot reach the
+    // network and vokk-media tokens are recycled on every bundle refresh.
+    const thumbsDir = path.join(activeStore.settings.vokkHome, "cache", "stock-thumbs");
+    const withThumbnails = await Promise.all(
+      assets.map(async (asset) => ({
+        ...asset,
+        thumbnail_url: await thumbnailDataUrl(thumbsDir, asset.thumbnail_url)
+      }))
+    );
+    logInfo("stock.searched", { projectId: safeProjectId, type: safeInput.type, count: withThumbnails.length });
+    return withThumbnails;
+  });
+
+  handleTrusted("vokk:apply-stock-broll", async (_event, projectId: string, input: unknown) => {
+    const safeProjectId = validateId(projectId, "Project");
+    const safe = validateApplyStockBrollInput(input);
+    assertNoActiveProjectJob(safeProjectId);
+    return mutateWithHistory(safeProjectId, async () => {
+      const activeStore = requireStore();
+      const extension = safe.asset.type === "video" ? ".mp4" : imageExtensionFromUrl(safe.asset.download_url);
+      const destination = activeStore.newBrollAssetPath(safeProjectId, `${safe.asset.id}${extension}`);
+      await downloadPexelsAsset(safe.asset.download_url, destination);
+      const result = activeStore.createBroll(safeProjectId, {
+        startTime: safe.startTime,
+        endTime: safe.endTime,
+        assetPath: destination,
+        assetType: safe.asset.type,
+        provider: "pexels",
+        title: safe.asset.title,
+        author: safe.asset.author,
+        sourceUrl: safe.asset.source_url,
+        searchQuery: safe.query
+      });
+      logInfo("broll.applied", { projectId: safeProjectId, assetId: safe.asset.id, type: safe.asset.type });
+      return result ? freshProjectBundle(safeProjectId) : null;
+    });
+  });
+
+  handleTrusted("vokk:add-local-broll", async (_event, projectId: string, input: unknown) => {
+    const safeProjectId = validateId(projectId, "Project");
+    const range = validateBrollRangeInput(input);
+    assertNoActiveProjectJob(safeProjectId);
+    const options: OpenDialogOptions = {
+      title: "Choose a B-roll video or image",
+      properties: ["openFile"],
+      filters: [
+        { name: "Media", extensions: ["mp4", "mov", "webm", "m4v", "jpg", "jpeg", "png", "gif", "webp"] },
+        { name: "Video", extensions: ["mp4", "mov", "webm", "m4v"] },
+        { name: "Image", extensions: ["jpg", "jpeg", "png", "gif", "webp"] }
+      ]
+    };
+    const result = mainWindow ? await dialog.showOpenDialog(mainWindow, options) : await dialog.showOpenDialog(options);
+    if (result.canceled || !result.filePaths[0]) return null;
+    const sourcePath = path.resolve(result.filePaths[0]);
+    return mutateWithHistory(safeProjectId, () => {
+      const activeStore = requireStore();
+      const imported = activeStore.importLocalBrollFile(safeProjectId, sourcePath);
+      const bundleResult = activeStore.createBroll(safeProjectId, {
+        startTime: range.startTime,
+        endTime: range.endTime,
+        assetPath: imported.assetPath,
+        assetType: imported.assetType,
+        provider: "local",
+        title: path.basename(sourcePath)
+      });
+      logInfo("broll.local_added", { projectId: safeProjectId, type: imported.assetType });
+      return bundleResult ? freshProjectBundle(safeProjectId) : null;
+    });
+  });
+
+  handleTrusted("vokk:remove-broll", (_event, projectId: string, brollId: string) => {
+    const safeProjectId = validateId(projectId, "Project");
+    const safeBrollId = validateId(brollId, "B-roll");
+    assertNoActiveProjectJob(safeProjectId);
+    return mutateWithHistory(safeProjectId, () => {
+      const result = requireStore().removeBroll(safeProjectId, safeBrollId);
+      logInfo("broll.removed", { projectId: safeProjectId, brollId: safeBrollId });
+      return result ? freshProjectBundle(safeProjectId) : null;
+    });
+  });
+
   handleTrusted("vokk:import-transcript", (_event, projectId: string, input: ImportTranscriptInput) => {
     const safeProjectId = validateId(projectId, "Project");
     const safeInput = validateImportTranscriptInput(input);
@@ -520,6 +619,69 @@ function validateUpdateCutInput(value: unknown): UpdateCutInput {
     transcriptExcerpt: input.transcriptExcerpt === undefined ? undefined : validateOptionalNullableString(input.transcriptExcerpt, "Cut note", 180),
     isApplied: input.isApplied === undefined ? undefined : validateBoolean(input.isApplied, "Cut applied state")
   };
+}
+
+function validateStockSearchInput(value: unknown): { query: string; type: "video" | "image" } {
+  const input = assertPlainObject(value, "Stock search");
+  return {
+    query: validateString(input.query, "Search query", 100).trim(),
+    type: validateEnum(input.type, ["video", "image"], "Stock media type")
+  };
+}
+
+function validateBrollRangeInput(value: unknown): { startTime: number; endTime: number } {
+  const input = assertPlainObject(value, "B-roll range");
+  const startTime = validateFiniteNumber(input.startTime, "B-roll start time");
+  const endTime = validateFiniteNumber(input.endTime, "B-roll end time");
+  if (startTime < 0 || endTime - startTime < 0.1) throw new Error("B-roll time range is invalid.");
+  return { startTime, endTime };
+}
+
+function validateApplyStockBrollInput(value: unknown) {
+  const input = assertPlainObject(value, "B-roll input");
+  const range = validateBrollRangeInput(input);
+  const rawAsset = assertPlainObject(input.asset, "Stock asset");
+  const downloadUrl = validateString(rawAsset.download_url, "Download URL", 2048);
+  if (!isAllowedPexelsUrl(downloadUrl)) throw new Error("Stock media must come from Pexels.");
+  const id = validateString(rawAsset.id, "Stock asset id", 64).replace(/[^a-zA-Z0-9_-]/g, "");
+  return {
+    ...range,
+    query: optionalCleanString(input.query, 100),
+    asset: {
+      id: id || "asset",
+      type: validateEnum(rawAsset.type, ["video", "image"], "Stock asset type"),
+      download_url: downloadUrl,
+      title: optionalCleanString(rawAsset.title, 160),
+      author: optionalCleanString(rawAsset.author, 120),
+      source_url: optionalHttpsUrl(rawAsset.source_url)
+    }
+  };
+}
+
+function optionalCleanString(value: unknown, maxLength: number): string | null {
+  if (typeof value !== "string") return null;
+  const clean = value.replace(/\s+/g, " ").trim();
+  return clean ? clean.slice(0, maxLength) : null;
+}
+
+function optionalHttpsUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try {
+    return new URL(value).protocol === "https:" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function imageExtensionFromUrl(url: string): string {
+  try {
+    const pathname = new URL(url).pathname.toLowerCase();
+    if (pathname.endsWith(".png")) return ".png";
+    if (pathname.endsWith(".webp")) return ".webp";
+  } catch {
+    // Fall through to the default.
+  }
+  return ".jpg";
 }
 
 function assertPlainObject(value: unknown, label: string): Record<string, unknown> {

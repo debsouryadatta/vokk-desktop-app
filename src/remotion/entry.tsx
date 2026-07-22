@@ -8,6 +8,7 @@ const defaultProps: VokkRenderProps = {
   musicVolume: 0.12,
   captions: [],
   playbackSegments: [{ sourceStart: 0, sourceEnd: 12, outputStart: 0, outputEnd: 12 }],
+  brolls: [],
   width: 1080,
   height: 1920,
   durationInFrames: 360,

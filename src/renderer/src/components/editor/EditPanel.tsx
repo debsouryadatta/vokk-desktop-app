@@ -20,14 +20,16 @@ import { CaptionsTab } from "./CaptionsTab";
 import { ScenesTab } from "./ScenesTab";
 import { StylePanel } from "./StylePanel";
 import { GenerateCaptionsDialog } from "./GenerateCaptionsDialog";
+import { BrollPanel, type BrollTarget } from "./BrollPanel";
 
-type LeftView = "edit" | "style";
+type LeftView = "edit" | "style" | "broll";
 type LeftTab = "captions" | "scenes";
 
 export function EditPanel() {
   const { bundle, notify, mutate } = useEditor();
   const [view, setView] = useState<LeftView>("edit");
   const [tab, setTab] = useState<LeftTab>("captions");
+  const [brollTarget, setBrollTarget] = useState<BrollTarget | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [transcript, setTranscript] = useState("");
@@ -105,10 +107,17 @@ export function EditPanel() {
                 onGenerateCaptions={() => setGenerateOpen(true)}
               />
             ) : (
-              <ScenesTab />
+              <ScenesTab
+                onAddBroll={(target) => {
+                  setBrollTarget(target);
+                  setView("broll");
+                }}
+              />
             )}
           </div>
         </>
+      ) : view === "broll" && brollTarget ? (
+        <BrollPanel target={brollTarget} onBack={() => setView("edit")} />
       ) : (
         <>
           <div className="flex shrink-0 items-center gap-2 px-4 py-3">

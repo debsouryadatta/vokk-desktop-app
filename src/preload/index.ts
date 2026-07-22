@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { CreateCaptionInput, CreateCutInput, CreateProjectInput, ImportTranscriptInput, UpdateCaptionInput, UpdateCutInput, UpdateProjectInput, VokkDesktopApi } from "../shared/api";
+import type { ApplyStockBrollInput, BrollRangeInput, CreateCaptionInput, CreateCutInput, CreateProjectInput, ImportTranscriptInput, StockSearchInput, UpdateCaptionInput, UpdateCutInput, UpdateProjectInput, VokkDesktopApi } from "../shared/api";
 
 const api: VokkDesktopApi = {
   platform: process.platform,
@@ -24,6 +24,10 @@ const api: VokkDesktopApi = {
   deleteCut: (projectId: string, cutId: string) => ipcRenderer.invoke("vokk:delete-cut", projectId, cutId),
   undo: (projectId: string) => ipcRenderer.invoke("vokk:undo", projectId),
   redo: (projectId: string) => ipcRenderer.invoke("vokk:redo", projectId),
+  searchStockAssets: (projectId: string, input: StockSearchInput) => ipcRenderer.invoke("vokk:search-stock-assets", projectId, input),
+  applyStockBroll: (projectId: string, input: ApplyStockBrollInput) => ipcRenderer.invoke("vokk:apply-stock-broll", projectId, input),
+  addLocalBroll: (projectId: string, input: BrollRangeInput) => ipcRenderer.invoke("vokk:add-local-broll", projectId, input),
+  removeBroll: (projectId: string, brollId: string) => ipcRenderer.invoke("vokk:remove-broll", projectId, brollId),
   importTranscript: (projectId: string, input: ImportTranscriptInput) => ipcRenderer.invoke("vokk:import-transcript", projectId, input),
   deleteProject: (projectId: string) => ipcRenderer.invoke("vokk:delete-project", projectId),
   exportProject: (projectId: string) => ipcRenderer.invoke("vokk:export-project", projectId),

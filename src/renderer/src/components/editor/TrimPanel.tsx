@@ -1,11 +1,49 @@
 import React, { useMemo, useState } from "react";
-import { ArrowLeft, RotateCcw, Scissors, Trash2 } from "lucide-react";
+import { ArrowLeft, AudioLines, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { normalizeAppliedCuts } from "../../../../core/cuts";
 import { formatRange, formatSeconds, formatClock } from "@/lib/format";
 import { useEditor } from "./EditorContext";
+import type { CaptionChunk, Cut } from "../../../../core";
+
+/** Word gaps longer than this count as removable silence. */
+const SILENCE_GAP_SECONDS = 0.45;
+/** Breathing room kept on each side of a detected silence. */
+const SILENCE_PADDING_SECONDS = 0.06;
+
+/**
+ * Finds pauses between spoken words (and between captions) that are long
+ * enough to trim, skipping ranges that already overlap an existing cut.
+ */
+function detectSilences(captions: CaptionChunk[], cuts: Cut[], duration: number) {
+  const words = captions
+    .filter((caption) => caption.is_visible)
+    .flatMap((caption) =>
+      caption.words.length > 0 ? caption.words : [{ word: caption.text, start: caption.start_time, end: caption.end_time }]
+    )
+    .filter((word) => Number.isFinite(word.start) && Number.isFinite(word.end))
+    .sort((a, b) => a.start - b.start);
+  if (!words.length) return [];
+
+  const gaps: Array<{ start: number; end: number }> = [];
+  let spokenEnd = words[0].end;
+  for (const word of words.slice(1)) {
+    if (word.start - spokenEnd >= SILENCE_GAP_SECONDS + SILENCE_PADDING_SECONDS * 2) {
+      gaps.push({ start: spokenEnd + SILENCE_PADDING_SECONDS, end: word.start - SILENCE_PADDING_SECONDS });
+    }
+    spokenEnd = Math.max(spokenEnd, word.end);
+  }
+  if (duration > 0 && duration - spokenEnd >= SILENCE_GAP_SECONDS + SILENCE_PADDING_SECONDS * 2) {
+    gaps.push({ start: spokenEnd + SILENCE_PADDING_SECONDS, end: duration - 0.02 });
+  }
+
+  const applied = normalizeAppliedCuts(cuts, duration || Number.MAX_SAFE_INTEGER);
+  return gaps.filter(
+    (gap) => !applied.some((cut) => gap.start < cut.end_time && gap.end > cut.start_time)
+  );
+}
 
 export function TrimPanel({ onBack }: { onBack: () => void }) {
   const { bundle, mutate, notify, playback } = useEditor();
@@ -26,6 +64,27 @@ export function TrimPanel({ onBack }: { onBack: () => void }) {
       ),
     [bundle.cuts, duration]
   );
+  const silences = useMemo(
+    () => detectSilences(bundle.captions, bundle.cuts, duration),
+    [bundle.captions, bundle.cuts, duration]
+  );
+
+  function removeSilences() {
+    if (!silences.length) return;
+    const total = silences.reduce((sum, gap) => sum + (gap.end - gap.start), 0);
+    void mutate(() =>
+      window.vokk.createCuts(
+        bundle.project.id,
+        silences.map((gap) => ({
+          startTime: gap.start,
+          endTime: gap.end,
+          transcriptExcerpt: "Silence",
+          reason: "silence" as const
+        }))
+      )
+    );
+    notify(`Removed ${silences.length} silence${silences.length === 1 ? "" : "s"} · ${formatSeconds(total)}`);
+  }
 
   function addTrim() {
     const start = Number(startText);
@@ -63,6 +122,15 @@ export function TrimPanel({ onBack }: { onBack: () => void }) {
         </Button>
         <h2 className="text-[15px] font-semibold">Trim video</h2>
         <div className="flex-1" />
+        <Button
+          variant="outline"
+          className="shadow-btn disabled:opacity-50"
+          disabled={silences.length === 0}
+          onClick={removeSilences}
+        >
+          <AudioLines className="size-3.5" />
+          {silences.length > 0 ? `Remove silences (${silences.length})` : "No silences"}
+        </Button>
         {cuts.length > 0 ? (
           <Button
             variant={confirmingReset ? "destructive" : "outline"}
@@ -75,10 +143,11 @@ export function TrimPanel({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="mx-4 rounded-xl bg-secondary/60 px-3.5 py-3 text-[13px] leading-5 text-muted-foreground">
-        Use the timeline below: <span className="font-semibold text-foreground">click a section</span> and press{" "}
-        <span className="font-semibold text-foreground">Delete</span> to remove it, or turn on{" "}
-        <span className="font-semibold text-foreground">split mode</span> (scissors) to cut the video into sections
-        first. Click a removed section to restore it.
+        Use the timeline below: <span className="font-semibold text-foreground">split at the playhead</span> (S), then{" "}
+        <span className="font-semibold text-foreground">click a section</span> and press{" "}
+        <span className="font-semibold text-foreground">Delete</span> to mark it. Press{" "}
+        <span className="font-semibold text-foreground">Apply trims</span> to remove every marked section. Click a
+        removed section to restore it.
       </div>
 
       <div className="mx-4 mt-3 flex items-end gap-2 rounded-xl bg-secondary/60 p-3">
@@ -104,7 +173,7 @@ export function TrimPanel({ onBack }: { onBack: () => void }) {
           />
         </label>
         <Button variant="outline" className="h-8 shadow-btn" onClick={addTrim}>
-          <Scissors className="size-3.5" /> Trim range
+          <Plus className="size-3.5" /> Trim range
         </Button>
       </div>
 

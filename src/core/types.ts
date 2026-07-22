@@ -170,6 +170,23 @@ export type Scene = {
 
 export type StockAssetProvider = "pexels" | "local";
 
+/** Full-frame B-roll (stock or user media) covering a source-time range. */
+export type Broll = {
+  id: string;
+  project_id: string;
+  start_time: number;
+  end_time: number;
+  asset_path: string;
+  asset_type: "video" | "image";
+  provider: StockAssetProvider;
+  title: string | null;
+  author: string | null;
+  source_url: string | null;
+  search_query: string | null;
+  /** vokk-media:// URL for the local asset, resolved per session. */
+  asset_url?: string | null;
+};
+
 export type StockAsset = {
   id: string;
   type: "video" | "image";
@@ -265,6 +282,7 @@ export type ProjectBundle = {
   scenes: Scene[];
   overlays: Overlay[];
   cuts: Cut[];
+  brolls: Broll[];
   zooms: ZoomKeyframe[];
   musicTracks: MusicTrack[];
   waveformUrl: string | null;
